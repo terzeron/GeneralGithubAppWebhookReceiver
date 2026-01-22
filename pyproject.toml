@@ -1,0 +1,24 @@
+[project]
+name = "github-app"
+version = "0.1.0"
+description = "GitHub App with event-based handlers"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0.0",
+    "PyGithub>=2.1.0",
+    "python-dotenv>=1.0.0",
+    "cryptography>=41.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
