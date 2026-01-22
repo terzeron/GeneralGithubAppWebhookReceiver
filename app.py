@@ -78,6 +78,14 @@ def webhook():
 
     logger.info(f"[{delivery_id}] Received {event_type} event")
 
+    # 헤더 출력
+    if request.headers:
+        logger.info(f"[{delivery_id}] Headers: {dict(request.headers)}")
+
+    # 본문 출력
+    if payload:
+        logger.info(f"[{delivery_id}] Payload: {payload}")
+
     # Ping events don't require GitHub client authentication
     if event_type == "ping":
         result = registry.dispatch(event_type, None, payload, delivery_id)

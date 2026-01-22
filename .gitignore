@@ -2,3 +2,4 @@ __pycache__
 .env
 *.pem
 k8s/deployment.yaml
+.claude*
