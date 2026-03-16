@@ -1,44 +1,3 @@
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: github-app-gateway
-  namespace: github
-spec:
-  gatewayClassName: traefik
-  listeners:
-    - name: http
-      protocol: HTTP
-      port: 8000
-      hostname: githubapp.terzeron.com
-    - name: https
-      protocol: HTTPS
-      port: 8443
-      hostname: githubapp.terzeron.com
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - name: github-app-tls
-            kind: Secret
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: github-app-route
-  namespace: github
-spec:
-  parentRefs:
-    - name: github-app-gateway
-  hostnames:
-    - githubapp.terzeron.com
-  rules:
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /
-      backendRefs:
-        - name: github-app
-          port: 80
----
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -52,7 +11,6 @@ spec:
   dnsNames:
     - githubapp.terzeron.com
 ---
-# ingress-nginx → Traefik 프록시 (외부 요청을 Gateway API로 전달)
 apiVersion: v1
 kind: Service
 metadata:
@@ -61,24 +19,3 @@ metadata:
 spec:
   type: ExternalName
   externalName: traefik.traefik.svc.cluster.local
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: github-app-ingress
-  namespace: github
-  annotations:
-    nginx.ingress.kubernetes.io/upstream-vhost: "githubapp.terzeron.com"
-spec:
-  ingressClassName: public
-  rules:
-    - host: githubapp.terzeron.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: traefik-proxy
-                port:
-                  number: 80
